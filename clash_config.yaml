@@ -1,0 +1,73 @@
+port: 7890
+socks-port: 7891
+mixed-port: 7890
+allow-lan: true
+mode: rule
+log-level: info
+ipv6: true
+external-controller: 127.0.0.1:9090
+
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  ipv6: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+
+proxies:
+  - {name: "🇫🇷 法国", type: vless, server: fr.noooo.win, port: 443, uuid: 7b241232-208d-4d36-857e-913f91b044f4, tls: true, flow: xtls-rprx-vision, skip-cert-verify: true, udp: true}
+  - {name: "🇭🇰 香港", type: vless, server: 47.86.55.200, port: 19321, uuid: 394086c4-d8a4-4298-9b62-f70fa711082d, tls: false, udp: true}
+  - {name: "🇺🇸 美国", type: vmess, server: 82.198.246.214, port: 180, uuid: d13fc2f5-3e05-4795-81eb-44143a09e552, alterId: 0, cipher: auto, udp: true}
+  - {name: "🇭🇰 香港2", type: vmess, server: 154.37.223.19, port: 56972, uuid: ae225455-5e8c-491d-d931-c06ac56f4aee, alterId: 0, cipher: auto, network: http, udp: true}
+  - {name: "🇬🇧→🇬🇪 节点1", type: vless, server: r1.mizulina.top, port: 22231, uuid: afcac633-0e1a-46c3-bef2-cc01cc0097c8, servername: r1.mizulina.top, tls: true, flow: xtls-rprx-vision, client-fingerprint: edge, udp: true}
+  - {name: "🇺🇸 美国2", type: vless, server: 47.77.214.201, port: 10035, uuid: e4e7866d-920b-4a53-a8e2-6ae9b2a42fc2, udp: true}
+  - {name: "🇺🇸 美国3", type: trojan, server: 90081bb25c.node.tro.cac.cab, port: 48697, password: 4f4d1167-ef14-4304-9bce-0740472503ef, sni: gh.01.naiun.bilibili.com, udp: true}
+
+proxy-groups:
+  - name: 🚀 节点选择
+    type: select
+    proxies:
+      - ♻️ 自动选择
+      - DIRECT
+      - 🇫🇷 法国
+      - 🇭🇰 香港
+      - 🇺🇸 美国
+      - 🇭🇰 香港2
+      - 🇬🇧→🇬🇪 节点1
+      - 🇺🇸 美国2
+      - 🇺🇸 美国3
+
+  - name: ♻️ 自动选择
+    type: url-test
+    proxies:
+      - 🇫🇷 法国
+      - 🇭🇰 香港
+      - 🇺🇸 美国
+      - 🇭🇰 香港2
+      - 🇬🇧→🇬🇪 节点1
+      - 🇺🇸 美国2
+      - 🇺🇸 美国3
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+
+  - name: 🎯 全球直连
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 节点选择
+
+  - name: 🐟 漏网之鱼
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - 🎯 全球直连
+
+rules:
+  - GEOIP,CN,DIRECT
+  - MATCH,🐟 漏网之鱼
